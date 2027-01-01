@@ -1,9 +1,11 @@
 media:
   - name: post_images
-    label: 文章图片
+    label: 文章图片（本地备用）
     input: src/content/posts/images
     output: "./images"
     rename: safe
+    categories: [image]
+    maxsize: 5MB
 
 content:
   - name: posts
@@ -11,6 +13,7 @@ content:
     type: collection
     path: src/content/posts
     subfolders: true
+    exclude: [images]
     filename:
       template: "{primary}.md"
       field: create
@@ -18,6 +21,7 @@ content:
       fields: [title, published, draft, category]
       primary: title
       sort: [published, title]
+      search: [title, description, tags, category]
       default:
         sort: published
         order: desc
@@ -30,16 +34,17 @@ content:
         label: 发布日期
         type: date
         required: true
-        default: "{{now}}"
         options:
           time: true
-          format: "yyyy-MM-dd HH:mm:ss"
+          timezone: Asia/Shanghai
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
       - name: updated
         label: 更新日期
         type: date
         options:
           time: true
-          format: "yyyy-MM-dd HH:mm:ss"
+          timezone: Asia/Shanghai
+          format: "yyyy-MM-dd'T'HH:mm:ssXXX"
       - name: draft
         label: 草稿
         type: boolean
@@ -51,11 +56,11 @@ content:
           maxlength: 200
       - name: image
         label: 封面图
-        type: image
-        options:
-          media: post_images
-          path: src/content/posts/images
-          extensions: [avif, webp, png, jpg, jpeg]
+        type: string
+        description: "粘贴图床 URL；填 `api` 使用随机封面；本地图用 `./images/xxx.avif`"
+        pattern:
+          regex: '^(?:api|https?://\S+|(?:\.{1,2})?/[^\s]+)$'
+          message: "请填 api、http(s) 链接或 ./ 开头的本地路径"
       - name: tags
         label: 标签
         type: string
@@ -102,25 +107,23 @@ content:
         label: 正文
         type: rich-text
         options:
-          media: post_images
+          media: false
           format: markdown
 
   - name: about
     label: 关于页面
     type: file
     path: src/content/spec/about.md
+    site:
+      path: /about/
     format: code
-    fields:
-      - name: body
-        label: 正文
-        type: code
-        options:
-          format: markdown
 
   - name: friends
     label: 友链页面
     type: file
     path: src/content/spec/friends.mdx
+    site:
+      path: /friends/
     fields:
       - name: title
         label: 标题
@@ -182,11 +185,11 @@ content:
             type: select
             options:
               values:
-                - name: studying
+                - value: studying
                   label: 学习中
-                - name: completed
+                - value: completed
                   label: 已完成
-                - name: pending
+                - value: pending
                   label: 未开始
 
       - name: records
@@ -217,6 +220,8 @@ content:
     label: 留言板
     type: file
     path: src/content/spec/guestbook.md
+    site:
+      path: /guestbook/
     fields:
       - name: title
         label: 标题
@@ -228,6 +233,7 @@ content:
         label: 正文
         type: rich-text
         options:
+          media: false
           format: markdown
 
 actions:
@@ -235,8 +241,15 @@ actions:
     label: 发布到生产环境
     workflow: publish.yml
     ref: staging
+    icon: Rocket01
+    confirm:
+      title: 发布到生产环境
+      message: 将 staging 合并到 master 并触发生产构建。
+      button: 发布
 
 settings:
+  site:
+    url: https://blog.282126.xyz
   content:
     merge: true
   commit:

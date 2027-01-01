@@ -1,9 +1,9 @@
 ---
 title: 含N分子式计算方法
-published: 2026-07-21 19:04:00
+published: 2026-07-21 19:04:00+08:00
 tags:
   - 学习
-updated: 2026-07-21 19:03:00
+updated: 2026-07-21 19:03:00+08:00
 draft: false
 pinned: false
 comment: true
